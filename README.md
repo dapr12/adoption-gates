@@ -1,5 +1,7 @@
 # Adoption gates and evidential standards for research software
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24793000.svg)](https://doi.org/10.5281/zenodo.24793000) [![Reproduce](https://github.com/dapr12/adoption-gates/actions/workflows/reproduce.yml/badge.svg)](https://github.com/dapr12/adoption-gates/actions/workflows/reproduce.yml)
+
 Code, results and LaTeX source for the preprint:
 
 > Pérez Ruiz, D. A. (2026). *Adoption Gates and Evidential Standards for Research Software in the Age of Generative AI*. Preprint. <!-- TODO: add SocArXiv DOI once posted -->
@@ -50,7 +52,7 @@ The figure scripts are deterministic. The Monte Carlo cross-check uses the fixed
 1. Push this repository to GitHub.
 2. Sign in to [Zenodo](https://zenodo.org) with GitHub, open **GitHub** in your account settings, and switch the repository on.
 3. Create a GitHub release (for example `v1.0.0`). Zenodo archives it and mints a DOI, using the metadata in `.zenodo.json`.
-4. Put the DOI in the paper's data and code availability statement, and add the badge here.
+4. Put the DOI in the paper's data and code availability statement. (Done for v1.0.0: [10.5281/zenodo.24793000](https://doi.org/10.5281/zenodo.24793000).)
 
 ## How to cite
 
