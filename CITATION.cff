@@ -10,7 +10,7 @@ authors:
     given-names: "Diego Andrés"
     affiliation: "School of Social Sciences, The University of Manchester"
     email: diego.perezruiz@manchester.ac.uk
-    # orcid: "https://orcid.org/0000-0000-0000-0000"  # TODO: add your ORCID iD
+    orcid: "https://orcid.org/0000-0002-9969-6065"
 abstract: >-
   Code and results for a dynamic threshold model of adoption-based selection in
   research software publication, and a Gaussian screening model comparing an
@@ -23,4 +23,4 @@ keywords:
   - research assessment
   - software journals
   - reproducibility
-# repository-code: "https://github.com/USERNAME/adoption-gates"  # TODO: add after pushing
+repository-code: "https://github.com/dapr12/adoption-gates"
