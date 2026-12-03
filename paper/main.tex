@@ -1,0 +1,290 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype,amsmath,amssymb,booktabs,tabularx,array,natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{graphicx}
+\graphicspath{{../figures/}}
+\usepackage{xcolor}
+\usepackage{mathtools}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{0.25em}
+\setlength{\bibsep}{3pt}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+% Visible placeholder for information only the author can supply. Remove every instance before posting.
+\newcommand{\authorcheck}[1]{\textcolor{red}{\textbf{[Author to complete: #1]}}}
+\title{Adoption Gates and Evidential Standards for Research Software in the Age of Generative AI}
+\author{Diego Andr\'{e}s P\'{e}rez Ruiz\\School of Social Sciences, The University of Manchester, UK\\\texttt{diego.perezruiz@manchester.ac.uk}\\ORCID: \authorcheck{ORCID iD}}
+\date{Preprint, version 1, \authorcheck{posting date}. Not peer reviewed.\\[2pt]\small Licensed under CC BY 4.0.}
+\begin{document}
+\maketitle
+\begin{abstract}
+Generative AI has made plausible research code cheap to produce. It has not made that code any more likely to be correct. Some software journals have responded by asking for longer development histories and evidence that the software is already in use. I argue that adoption is partly a consequence of publication: if publication makes a tool more visible, a strict pre-publication adoption requirement can push equally good projects onto different long-run paths. A simple dynamic model shows this path dependence. A second model compares an adoption gate with an alternative route at the same acceptance rate. Which rule excludes fewer valuable projects depends on how well each signal tracks quality, and an optimal combined score gives a benchmark for both. I then compare the current policies of \emph{The R Journal} and the \emph{Journal of Open Source Software} and propose a claim-centred framework built on validity requirements that cannot be traded away, independent test oracles, and two routes to showing significance. If code is cheap, journals should ask for evidence of trustworthiness, not popularity or activity.
+\end{abstract}
+\noindent\textbf{Keywords:} research software; generative AI; software journals; peer review; statistical computing; reproducibility; research assessment.
+
+\section{Introduction}\label{sec:intro}
+Research software is two things at once. It is an instrument for producing knowledge, and it is a scholarly contribution in its own right. A good implementation can turn a mathematical idea into a usable workflow, make a computation feasible that was not before, expose assumptions that were hidden, or become infrastructure that later work depends on. Getting this work recognised through publication and citation has been one of the real achievements of the research software community \citep{smith2016,barker2022}.
+
+Generative AI does not weaken the case for that recognition. What it weakens is a particular shortcut: the assumption that a substantial codebase means a substantial scholarly contribution. A language model can now produce a package skeleton, documentation, examples and a test suite from a few prompts. What comes out may be useful, redundant or badly wrong. Looking finished has become cheap. Showing that the software is scientifically reliable has not.
+
+Journals have noticed. The \emph{Journal of Open Source Software} (JOSS) has dropped effort-based measures of scholarly contribution because AI made them meaningless \citep{jossblog2026}. An obvious replacement is to ask for sustained development and evidence that people already use the software. Both are reasonable signs of usefulness. But if publication itself helps people find a tool, then requiring an established user community before the first publication rewards visibility and network access as well as quality. It may also penalise tools with small audiences or unfamiliar methods.
+
+The article makes four contributions. It separates the cost of writing code from the cost of establishing that the code deserves trust. It formalises the feedback loop between publication and adoption, and shows how a strict adoption gate creates path dependence. It then lets project quality vary, to ask when such a gate screens better or worse than expert review, and keeps the question of selection accuracy apart from the question of review workload. Finally, it compares current journal policies and proposes a review protocol in which correctness is required and significance can be shown in more than one way.
+
+The argument is conceptual and analytical. I draw on selected literature and on public journal policies. This is not a systematic review or an audit of editorial decisions, and I do not evaluate any individual editor. The models describe mechanisms that could operate under stated assumptions; they do not estimate how large those effects are. My focus is statistical and other research software, not software in general or every use of AI.
+
+\section{From implementation scarcity to evidential scarcity}\label{sec:scarcity}
+\subsection{What changes when code becomes cheaper?}
+Getting a research tool to the point where it can be reviewed involves specifying what it should do, implementing it, verifying it, designing it and planning for its maintenance. These activities overlap, and AI helps with some more than others. The evidence on productivity is already mixed. In field experiments with 4,867 developers, \citet{cui2026} report about 26\% more completed tasks among those given a coding assistant. \citet{becker2025}, on the other hand, found that experienced open-source developers took about 19\% longer when they were allowed early-2025 AI tools in large repositories they knew well. Observational data across successive generations of tools show big increases in coding activity that shrink sharply by the time code reaches a shipped release \citep{demirer2026}. These studies differ in who was studied, what tasks were done, which tools were used and what was measured. None of them establishes a general productivity gain for research software.
+
+My argument needs only a weaker premise: AI lowers the cost of producing at least some plausible implementations. A large drop in the cost of implementation does not bring an equal drop in the cost of specification, verification or maintenance. Verification may even get harder, when code is generated faster than anyone can understand it, or when implementations that look independent share the same source of error.
+
+Review should therefore assess what can justifiably be claimed about a piece of software, not how much work went into it. That holds whether the code was written by a person or with AI help. A short implementation of a hard algorithm can matter more than a large interface to something that already exists. A robust, accessible implementation of an established method can be a real contribution without any new mathematics.
+
+\subsection{Executable is not equivalent to correct}\label{sec:oracles}
+Research software can go wrong in several ways. A function can return a value of the right type while estimating the wrong quantity. An optimiser can converge to a solution that does not matter. An uncertainty estimate can depend on assumptions the documentation never mentions. Getting the same wrong answer on another machine does not make it right. Numerical reliability has worried statisticians for a long time \citep{mccullough1998,altman2004}, and good practice for reproducible and robust research code is well documented \citep{sandve2013,wilson2017,taschuk2017}.
+
+At the root is the test oracle problem: how do you know what the correct output is \citep{barr2015}? In scientific software the answer is often unknown in advance, which makes the problem especially hard \citep{kanewala2014}. AI-generated tests can make it worse, because they tend to reproduce the assumptions of the code they were generated alongside. A regression test whose expected values were copied from the function being tested shows that the function is stable, not that it is right. A second implementation generated from the same prompt and specification cannot be counted on as an independent check, since it may share the same mistakes. Useful verification draws on several sources at once: analytic identities, high-precision reference values, independently written implementations, metamorphic relations that must hold between related inputs and outputs \citep{chen2018}, adversarial inputs and simulations informed by the domain. Studies of coding assistants in security make a related point: plausible code, and a user's confidence in it, are not evidence that it is reliable, although those findings depend on the setting \citep{perry2023}.
+
+\section{Software publication and the meaning of adoption}\label{sec:adoption}
+\subsection{What current policies require}\label{sec:policies}
+Two journals show the current range of policy (Table~\ref{tab:policies}). \emph{The R Journal} describes itself as primarily a software journal. It expects authors to compare their package with competing ones, to write unit tests that check output values and not just their class or structure, to document the package fully, and to show active maintenance and reasonable maturity. It also expects substantial interest and use, shown through citations, applied use or adoption by other packages, along with development that has responded to community feedback \citep{rjournal2026}.
+
+JOSS revised its scope in January 2026 as a direct response to generative AI. Its old benchmark for substantial scholarly effort, roughly three months of developer time, stopped meaning much once code could be generated in days. JOSS now weighs research impact, intellectual contribution, design thinking and open-source practice \citep{jossblog2026}. Its screening guidance still requires demonstrated use in research, although use by the developers themselves counts and independent uptake is encouraged rather than required. Promises of future use do not count. The repository must have been public for more than six months, with development spread across that period, and the journal runs automated checks on commit histories. What counts as evidence of open development differs between solo and multi-author projects \citep{joss2026,jossreview2026,jossediting2026}.
+
+rOpenSci's statistical software review takes a third approach. Authors document how their package meets general and category-specific standards, and reviewers check those claims \citep{ropenscistats}. It is the nearest existing model for the claim-centred review I propose below.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Selected criteria in current software journal policies and in this proposal. Journal entries summarise public guidance accessed on 1 December 2026.}\label{tab:policies}
+\begin{tabularx}{\linewidth}{@{}p{.14\linewidth}YYY@{}}
+\toprule
+Criterion & \emph{The R Journal} & JOSS (2026) & This proposal \\
+\midrule
+Adoption & Expects substantial interest and use; development shaped by community feedback & Research use required (including author use); external uptake encouraged & Route A (demonstrated impact) or Route B (demonstrated capability) \\
+Time and activity & Active maintenance; time on CRAN and release history considered & More than six months of public history; checks of commit distribution & No duration gate; history is evidence for specific stewardship claims \\
+Tests & Must check output values, not only class or structure & Comprehensive testing expected & Central claims need oracles independent of the implementation \\
+AI use & Not addressed on the submission page & Permitted; disclosure of tools, versions and uses; humans validate outputs & Disclosure of stages and verification; AI-generated expectations not counted as independent \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+These policies respond to real problems: redundant packages, tools nobody maintains, weak interfaces and limited editorial time. Setting them side by side also shows where the open questions are. First, both journals look at prior use, but in different ways. JOSS accepts documented use by the authors, and neither journal sets a numerical adoption threshold of the kind modelled in Section~\ref{sec:model}. The model describes an idealised gate, not either journal's actual rule. Second, requirements on duration and on how commits are spread are measures of activity, and AI makes activity cheaper to produce. I come back to this in Section~\ref{sec:endogenous}. Third, neither journal's guidance asks, as a general rule, whether the tests behind a package's central scientific claims are independent of its implementation. That is the extra requirement I propose.
+
+\subsection{The legitimate role of external engagement}
+Outside users are especially good at finding installation problems, confusing defaults, gaps in documentation, awkward integration with other tools and failures the developers never anticipated. A journal that ignored all this would end up publishing disposable software. My concern is not that engagement should be ignored. It is that engagement should be treated as evidence for particular claims, not as a general stand-in for contribution.
+
+Methodological novelty and software novelty also need to be kept apart. A new theorem with routine code attached is not automatically a software contribution. A new implementation of a known method can deserve publication if it clearly improves numerical stability, accessibility, interoperability or speed. A review framework has to handle both cases without demanding that every package introduce a new statistical method.
+
+\subsection{Adoption as an endogenous and noisy measure}\label{sec:endogenous}
+How much a tool gets used depends on its relevance, documentation, discoverability, the size and age of its field, the available infrastructure and the developers' networks. Citations and downloads count different things, and neither one measures correctness. The responsible-metrics movement has long warned against replacing expert judgement with indicators stripped of context \citep{hicks2015,dora2012,coara2022}. Cumulative advantage is another reason for caution: early recognition brings resources that make later recognition easier \citep{merton1968,diprete2006}. In an experimental cultural market, \citet{salganik2006} found that making early popularity visible made success both more unequal and harder to predict from quality.
+
+For a software project $i$, write the expected number of distinct users who adopt it over some interval as
+\begin{equation}
+ \mathbb{E}(A_i\mid N_i,q_i,v_i) = N_i q_i v_i,
+ \label{eq:adoption}
+\end{equation}
+where $N_i$ is the number of potential users the tool can reach, $q_i$ is the probability that someone who finds the tool adopts it, and $v_i$ is the probability of finding it. This is a stylised decomposition, not an identified model of download counts. Even with perfect measurement, a raw count cannot tell a very useful niche tool apart from a moderately useful tool with a large audience. And if publication raises $v_i$, then adoption before publication also reflects who already had access to channels for getting the word out. For positive $N_i$, $q_i$ and $v_i$, taking logarithms gives $\log\mathbb{E}(A_i\mid N_i,q_i,v_i)=\log N_i+\log q_i+\log v_i$. This is a statement about the conditional mean, not about the logarithm of an observed count, which can be zero. How informative adoption is about usefulness depends on how much each component varies and how they relate to one another. Section~\ref{sec:screening} works with a separate, stylised signal model.
+
+\begin{table}[htbp]
+\centering\small
+\caption{What common software indicators can and cannot show. No single indicator establishes scientific quality.}\label{tab:metrics}
+\begin{tabularx}{\linewidth}{@{}p{.23\linewidth}YY@{}}
+\toprule
+Indicator & What it can show & Important limitation \\
+\midrule
+Downloads & Distribution and potential exposure & Repeated installations, automation and audience size \\
+Citations & Documented scholarly recognition & Time lag, citation conventions and visibility \\
+Commits and releases & Development and maintenance history & Granularity, automation and volume are not quality \\
+Test coverage & Executed portions of a codebase & Does not establish validity of test oracles \\
+External issues and use & Real workflows and unmet user needs & Depends on access to users; absence is ambiguous \\
+Package age & Opportunity for maintenance and feedback & Stable small tools may need few changes \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Incentives matter too. Once commit frequency, length of history or test coverage becomes a gate, authors can push the number up with changes that add little scientific evidence, and AI makes that cheaper. This is one more case of the familiar problem with target-driven evaluation \citep{strathern1997}. Table~\ref{tab:metrics} sets out what each indicator can and cannot show.
+
+\section{Two models of adoption-based selection}\label{sec:model}
+\subsection{Threshold selection and path dependence}\label{sec:pathdep}
+Imagine a journal that treats adoption above some threshold as a condition of publication, for projects that already meet every substantive quality requirement. Let $a_t\in[0,1]$ be a normalised adoption level, $b\in[0,1]$ the level adoption settles at without publication, $\delta\in(0,1]$ the rate of adjustment, and $\gamma\geq0$ the extra long-run adoption that publication brings, with $b+\gamma\leq1$. Let $p_t\in\{0,1\}$ record whether the project has been published by the start of period $t$. For a threshold $\tau\in(0,1)$, define
+\begin{align}
+ p_{t+1}&=\max\{p_t,\mathbf{1}(a_t\geq\tau)\},\label{eq:gate}\\
+ a_{t+1}&=(1-\delta)a_t+\delta(b+\gamma p_{t+1}).\label{eq:dynamic}
+\end{align}
+Publication is permanent: once an article is out, it stays out. The model leaves out random shocks, competing journals, preprints and changes in quality.
+
+Suppose $p_0=0$ and $b<\tau$. If $a_0<\tau$, then $a_1$ is a weighted average of $a_0$ and $b$, both strictly below the threshold, so $a_1<\tau$. By induction $p_t=0$ and $a_t<\tau$ for all $t$, and
+\begin{equation}
+ a_t=b+(1-\delta)^t(a_0-b)\longrightarrow b.
+\end{equation}
+If instead $a_0\geq\tau$, the project is published at the first decision and
+\begin{equation}
+ a_t=b+\gamma+(1-\delta)^t(a_0-b-\gamma)\longrightarrow b+\gamma.
+\end{equation}
+So two projects with the same relevance, the same publication effect and the same quality can end up with long-run adoption that differs by $\gamma$, purely because their initial exposure put them on opposite sides of the gate. If in addition $\tau<b+\gamma$, the excluded project would eventually clear the threshold if it were published, so the exclusion confirms itself. If $b+\gamma=\tau$ and $0<\delta<1$, the published trajectory starting below the threshold approaches it without ever reaching it. If $b>\tau$, an unpublished trajectory starting below the gate eventually crosses it. If $b=\tau$, it reaches the gate in one step when $\delta=1$ but never in finite time when $0<\delta<1$. Different long-run levels require $\gamma>0$.
+
+As an example, take $b=0.20$, $\gamma=0.40$, $\delta=0.25$ and $\tau=0.35$, and compare a project starting at $a_0=0.10$ with one starting at $a_0=0.40$. The first is never published and settles at $0.20$. The second is published and settles at $0.60$. A policy that admits the first project on independent evidence of significance, with the same quality requirements, gives it the same boost from publication. Figure~\ref{fig:feedback} plots the exact trajectories from Equations~\ref{eq:gate}--\ref{eq:dynamic}. The parameter values are illustrative, not estimated.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.85\linewidth]{feedback.pdf}
+\caption{Adoption dynamics under a rigid adoption gate and an alternative route. Both projects have identical parameters except initial adoption. The alternative route publishes the low-adoption project at the first decision, conditional on independent significance and quality requirements.}\label{fig:feedback}
+\end{figure}
+
+Every project in this model has the same quality, so the gate has nothing to screen on. The model says nothing about the cost of admitting more projects or the benefit of screening a mixed pool. The next model lets quality vary and asks when adoption is a good enough signal to justify the gate.
+
+\subsection{Screening under heterogeneous quality}\label{sec:screening}
+Let latent quality $Q$, visibility-related noise $V$ and reviewer error $E$ be independent standard normal variables. These are stylised quantities for projects that already meet the minimum validity requirements; they are not measurements of any real pool of submissions. Following the structure of Equation~\ref{eq:adoption}, define two standardised signals
+\begin{align}
+ X &= \rho Q+\sqrt{1-\rho^2}V,\\
+ R &= \rho_r Q+\sqrt{1-\rho_r^2}E,
+\end{align}
+where $0\leq\rho,\rho_r<1$ are their correlations with quality. $X$ and $R$ are correlated with each other (with correlation $\rho\rho_r$) but independent once $Q$ is known. Here higher quality means greater scholarly value, not a measured judgement of a package's correctness. For illustration, call a project valuable if $Q>z_s=\Phi^{-1}(1-s)$, with $s=0.30$, where $\Phi$ is the standard normal distribution function. Both policies admit the same fraction $\alpha=0.30$ of submissions. This equalises how many projects get in, not what it costs to decide.
+
+The adoption-only policy admits projects with $X>z_\alpha=\Phi^{-1}(1-\alpha)$. The two-route policy admits a project if $\max(X,R)>c$, with $c$ set so that a fraction $\alpha$ is admitted. For any policy that admits a project of quality $q$ with probability $g(q)$, the false-exclusion rate (FER) is
+\begin{equation}
+ \mathrm{FER}=1-\frac{1}{s}\int_{z_s}^{\infty}g(q)\phi(q)\,dq,
+ \label{eq:fer}
+\end{equation}
+where $\phi$ is the standard normal density. For the two rules,
+\begin{align}
+ g_A(q)&=1-\Phi\!\left(\frac{z_\alpha-\rho q}{\sqrt{1-\rho^2}}\right),\\
+ g_B(q)&=1-\Phi\!\left(\frac{c-\rho q}{\sqrt{1-\rho^2}}\right)
+             \Phi\!\left(\frac{c-\rho_r q}{\sqrt{1-\rho_r^2}}\right),
+\end{align}
+with $c$ chosen so that $\int_{-\infty}^{\infty}g_B(q)\phi(q)\,dq=\alpha$. Because $s=\alpha$, the expected number of valuable projects excluded equals the expected number of other projects admitted. As rates, though, they differ, since one is a share of the valuable projects and the other a share of the rest.
+
+Figure~\ref{fig:screening} compares the policies using numerical quadrature of Equation~\ref{eq:fer}, checked against a seeded Monte Carlo simulation of $10^6$ projects. Across the grid and all the rules shown, the two methods never differ by more than 0.00188, or 0.19 percentage points. At $\rho=0.3$, the adoption-only gate excludes about 57\% of valuable projects. With two routes and $\rho_r=0.7$, the figure falls to 43\%. Root-finding puts the points where the either-route and adoption-only curves cross at about $\rho=0.644$, $0.816$ and $0.946$ for $\rho_r=0.5$, $0.7$ and $0.9$. At $\rho=0.3$ and $\rho_r=0.7$, review alone excludes about 36.5\% and the optimal combined score about 35.4\%. So an either-route rule can beat adoption alone and still do worse than review alone. These are comparisons under the model's conditions, not general cut-offs. If the feedback mechanism of Section~\ref{sec:pathdep} also operates, some of these false exclusions will also miss out on a lasting boost in adoption from publication.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.90\linewidth]{screening.pdf}
+\caption{False-exclusion rates at an identical admission fraction (30\%). Left: adoption-only and two-route rules for three reviewer-signal correlations. Right: comparison with review alone and optimal signal combination at $\rho_r=0.7$. Curves are numerical evaluations of the Gaussian model, not observed journal outcomes.}\label{fig:screening}
+\end{figure}
+
+\paragraph{An optimal-combination benchmark.}
+The either-route rule is easy to explain, but under Gaussian assumptions it is not optimal. By normal conjugacy, $Q\mid X,R\sim N(m,\sigma^2)$, where
+\begin{align}
+ \sigma^2&=\left(1+\frac{\rho^2}{1-\rho^2}+\frac{\rho_r^2}{1-\rho_r^2}\right)^{-1},\\
+ m&=\sigma^2\left(\frac{\rho X}{1-\rho^2}+\frac{\rho_r R}{1-\rho_r^2}\right).
+\end{align}
+Because $\Pr(Q>z_s\mid X,R)$ increases with $m$, admitting the top $\alpha$ by $m$ maximises the expected number of valuable projects admitted among all rules that use both signals. To see why, swap any admitted project for an excluded one with a higher posterior probability: the expected count can only go up. The standardised score $m/\sqrt{1-\sigma^2}$ has correlation $\sqrt{1-\sigma^2}$ with $Q$ whenever at least one signal is informative, so its FER follows from $g_A$ with this correlation substituted. If neither signal is informative, admission is random and $\mathrm{FER}=1-\alpha$. The optimal rule does at least as well as either single signal and as the either-route rule, provided both signals are observed and nothing else constrains the choice. In practice it need not win, if review is expensive or the model is wrong. The either-route proposal is therefore best read as an institutional design that keeps evidence plural and transparent, not as a statistically optimal classifier. Section~\ref{sec:capacity} returns to what it costs.
+
+All of this depends on how the signals are jointly distributed, on the admission fraction, and on how costly and reliable review is. Correlated errors, uneven reviewer expertise and adoption signals that differ by field could all change the comparison. The model isolates the trade-off in information. It does not show that one rule wins at equal budget, and it does not recommend a threshold for any existing journal.
+
+Preprints, workshops, repositories and user networks can all raise baseline discovery or initial adoption, and a lucky break can carry a project over a threshold. A flexible policy may already accept equivalent evidence. The empirical question is whether relying on pre-publication uptake causes avoidable selection against valuable projects once these other channels are taken into account. The models make that question precise.
+
+\section{A claim-centred framework for research software evaluation}\label{sec:framework}
+I propose separating five things that are often run together: scholarly contribution, scientific validity, reproducibility, usability and stewardship, and external engagement (Table~\ref{tab:framework}). Each claim a submission makes is linked to evidence that can be checked, with minimum requirements scaled to the tool's scientific risk and scope. These dimensions sit alongside the FAIR principles for research software \citep{barker2022}. Being findable and reusable makes evaluation possible, but neither tells you whether the computation is valid. The framework also extends the standards-based approach of rOpenSci's statistical software review \citep{ropenscistats}: the question shifts from whether a package complies with standards to what evidence supports each of its claims.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Proposed claim-centred evaluation dimensions.}\label{tab:framework}
+\begin{tabularx}{\linewidth}{@{}p{.22\linewidth}YY@{}}
+\toprule
+Dimension & Question & Representative evidence \\
+\midrule
+Scholarly contribution & What research capability is added or improved? & State-of-the-field comparison; explicit design decisions; justified use cases \\
+Scientific validity & Are scientific and numerical claims warranted? & Independent oracles; analytic checks; simulation; stress tests; failure boundaries \\
+Reproducibility & Can the evaluated version and claims be reconstructed? & Versioned archive; dependency specification; executable examples and benchmarks \\
+Usability and stewardship & Can intended users operate the tool and obtain support? & Task-based evaluation; documentation; maintainable architecture; issue and release process \\
+External engagement & What is known about actual use or unmet demand? & Independent applications; user feedback; integrations; documented pilot evaluations \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Non-compensatory requirements}
+Correctness should not be traded against adoption. A popular package that quietly reports invalid inferences should not pass scientific review because it is popular. Equally, novelty does not make up for a tool that cannot be installed or understood. So a set of essential requirements, every one of which must be met, should come before any judgement about significance. These cover scope, provenance and licensing, the scientific validity of the central claims, reproducibility, and a baseline of usability and stewardship proportionate to the tool. Failing one leads to revision or rejection, depending on how serious the problem is. Passing does not certify that the software is free of errors. It means the claims made for it meet a stated standard of evidence. The requirements should be public and applied by reviewers with the right expertise.
+
+\subsection{Two routes to scholarly significance}
+Once the essential requirements are met, significance can be shown in one of two ways. Route~A, demonstrated impact, rests on independent research applications, downstream adoption and feedback that has shaped the design. Route~B, demonstrated capability, rests on a clearly defined unmet research need, a meaningful comparison with existing tools, independent validation and a credible evaluation of whether users can complete real tasks with it. Under Route~B the contribution has to lie in the software, not only in the mathematics behind it. If no competing implementation exists, an analytic benchmark, independent reference code or a well-justified baseline can serve as the comparison.
+
+A submission qualifies when it meets every essential requirement and satisfies at least one route. That is a reasoned expert judgement, not a score. Editors can still take scope and review capacity into account. Neither route ranks above the other: mature infrastructure can matter without new algorithms, and a new specialist tool can make a major contribution without a large download count. Route~B does not reward speculative prototypes. It needs a complete release that can be reviewed and concrete evidence of what the software can do. An author's assurance that users will come is not evidence.
+
+Route~B must not quietly bring back the network advantage it is meant to remove. If it relied on authors recruiting their own pilot users, well-connected authors would again come out ahead. The task-based evaluation should therefore be done by reviewers acting as prospective users, or by evaluators the journal recruits. Pilots that authors organise themselves can count as supporting evidence.
+
+\section{Operational review for statistical software}\label{sec:operational}
+\subsection{A claim--evidence matrix}
+Statistical software deserves particular scrutiny because its errors flow straight into substantive conclusions. Take a hypothetical package for constrained estimation with ordinal outcomes. Its claims might concern whether monotonicity constraints are satisfied, how well the optimiser works, whether known parameters are recovered, or how it performs on real data. Each needs different evidence (Table~\ref{tab:claims}). The example is modelled on the problem area of the author's own package \texttt{ordpp} (see the competing-interests statement), but it illustrates the method only and reports no tests of that or any other package.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Illustrative claim--evidence matrix for a hypothetical constrained estimation package.}\label{tab:claims}
+\begin{tabularx}{\linewidth}{@{}p{.25\linewidth}YY@{}}
+\toprule
+Claim & Required evidence & Failure to detect \\
+\midrule
+Constraints are satisfied & Property checks over valid and extreme inputs; numerical tolerance specified & Small or systematic constraint violations \\
+Optimiser is reliable & Analytic cases; independently solved small problems; convergence diagnostics & Local optima, false convergence, scale sensitivity \\
+Inference is calibrated & Simulations over stated assumptions; coverage and Monte Carlo error & Biased uncertainty and invalid intervals \\
+Implementation is efficient & Equivalent baselines, hardware and tolerances reported & Speed comparisons at unequal accuracy \\
+Workflow is usable & Clean installation and independent task completion & Hidden defaults, undocumented failure modes \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Review should keep validating the software separate from validating the statistical method. If a method breaks down under misspecification, a correct implementation will break down too; the author's job is to document the assumptions and avoid misleading claims. Conversely, a valid estimator can be implemented wrongly. For a deterministic calculation with an independently established reference value $\theta^*$, one possible test is
+\begin{equation}
+ |\widehat\theta-\theta^*|\leq \epsilon_{\mathrm{abs}}+\epsilon_{\mathrm{rel}}|\theta^*|,
+\end{equation}
+with tolerances justified by numerical precision, conditioning and what is at stake scientifically. For stochastic output, Monte Carlo variation should be measured, not hidden behind one lucky seed. For an estimated coverage proportion $\widehat c$ over $M$ independent replications, the Monte Carlo standard error is roughly $\sqrt{\widehat c(1-\widehat c)/M}$, and the number of replications should be chosen with the claimed performance difference in mind. Neither formula is a universal test. Non-identifiability, dependence, denominators near zero and hard optimisation problems all call for diagnostics designed for the case.
+
+\subsection{A staged review protocol}
+The framework can run in four stages. At editorial triage, the author submits a statement of need, a versioned release, a disclosure of relevant AI use and a claim--evidence matrix. Editors check that the contribution is research software and that the evidence points to a plausible route to significance. A technical reviewer then runs the tests and looks at their oracles, tolerances and coverage of failure cases. A domain reviewer assesses the statistical assumptions, the interpretation and any comparative claims. Finally, an independent user or reviewer tries to complete a realistic task using only the documentation, notes any difficulties and checks that substantive issues have been fixed. For small projects the roles can be combined, but a demonstration by the authors should not replace any of these checks.
+
+Review should be proportionate. A file-format converter does not need a coverage simulation study, and a package making high-stakes causal or clinical claims needs more evidence than a plotting utility. Editors should say which claims are essential, which are exploratory and which are out of scope. That also removes any incentive to add complexity just to look substantial.
+
+Conclusions should apply to a specific version. A review covers one release, not every later revision. Archiving the reviewed version, recording which tests were run and supporting a transparent process for corrections all make the evidence reusable. Software citation principles already support persistent identifiers and credit for specific versions \citep{smith2016}.
+
+\section{Can Route B be flooded?}\label{sec:flood}
+The strongest argument for adoption gates is volume. The prospect of a surge in low-evidence submissions is a serious capacity problem, and JOSS points explicitly to the falling cost of generating code in explaining its new approach \citep{jossblog2026}. Real adoption takes effort for authors to build and is fairly cheap for editors to check, although verifying that use is meaningful is not free. Route~B, by contrast, relies on benchmarks, comparisons and task evaluations, which are exactly the things generative AI makes cheap. If convincing-looking evidence becomes easy to produce without any real validation behind it, reviewer assessments will carry less information. In the screening model that means a lower $\rho_r$, which shrinks the advantage of the either-route rule and can reverse it.
+
+Four design choices help keep Route~B informative. First, the validation evidence for central claims has to be independent of the authors' implementation: analytic results, reference implementations or checks run by reviewers, never expected values generated by the same process as the code. Second, the task-based evaluation is done by reviewers or journal-recruited evaluators (Section~\ref{sec:framework}), so its cost falls on the review process and not on the author's network. Third, the claim--evidence matrix makes triage cheap: a submission whose central claims have no independent evidence can be returned without full review. Fourth, journals can separate validation from impact in time. By loose analogy with the staged evaluation used in Registered Reports \citep{chambers2013}, a journal could publish a short validation note for a specific version once the essential requirements and the Route~B evidence have been reviewed. A later impact article would then be eligible on the strength of genuinely new evidence. This is not the Registered Reports procedure itself, and the two publications should not overlap. The arrangement gives early certification while keeping the larger credit for demonstrated impact.
+
+All of this takes reviewer time, and none of it removes the trade-off. Where editorial capacity cannot support reviewer-run checks, an adoption threshold may be a defensible second-best option. My point is that choosing it is a trade-off, and that its costs may fall hardest on projects with small audiences and limited networks.
+
+\section{AI disclosure and accountable authorship}\label{sec:disclosure}
+Using AI says nothing, by itself, about quality. A useful disclosure names the tools where known, the stages of work they touched, what kind of help they gave and how the results were checked. JOSS now asks authors to disclose tools and versions, where and how they were used, and to confirm that people validated the AI-assisted output and made the core design decisions \citep{joss2026}. rOpenSci is piloting similar expectations for authors, reviewers and editors \citep{ropensciai2026}. A bare statement that ``AI was used'' is too vague to guide scrutiny, and a statement that no AI was used is no substitute for scrutiny either. Authors stay accountable for specifications, design decisions, the independence of their tests, licensing and reported results. Benchmark data or test expectations generated by AI should be labelled as such, and should not count as independent validation just because they came from a different prompt.
+
+Disclosure does not have to mean publishing every prompt, which may be impractical or confidential. Prompts and model identifiers should be kept when they are needed to reproduce a scientific result. For ordinary coding help, a description of the scope of assistance and of the human checking may be enough. Reviewers should also follow their venue's rules on confidentiality and AI use, and decisions about originality, correctness and acceptance need accountable expert judgement.
+
+\section{Implications, counterarguments and empirical tests}\label{sec:implications}
+\subsection{Editorial capacity and sustainability}\label{sec:capacity}
+Independent technical review will usually take more resources than preliminary checks on maturity or adoption, and journals run on limited volunteer time. To keep cost separate from the admission rate, suppose a journal receives $n$ submissions and has a budget $B$. Screening costs $c_A$ per submission, a reviewer assessment of significance costs an extra $c_R$ for a fraction $h$ of submissions, and full review costs $c_F$ for each submission that passes screening. If a fraction $\alpha$ passes screening, as in Section~\ref{sec:screening}, the process is feasible only if
+\begin{equation}
+ n(c_A+h c_R+\alpha c_F)\leq B.
+\end{equation}
+This accounting is illustrative; real costs, and how informative targeted assessment is, would have to be measured. An adoption-only screen has $h=0$. Review alone and the optimal combined score both need a reviewer assessment for every submission, so $h=1$. The either-route rule sits in between: a project whose adoption signal already clears the cut-off ($X>c$) is admitted without one, so only projects with $X\leq c$ need assessing. In the model of Section~\ref{sec:screening} that is between 77\% and 84\% of submissions across the reported grid, and about 83\% at $\rho=0.3$ and $\rho_r=0.7$. The saving is modest, but it explains why a rule that loses to review alone in Figure~\ref{fig:screening} can still be worth considering. Equal $\alpha$ does not mean equal cost, and a pilot could compare policies at equal spending, letting $h$ and $\alpha$ vary, instead of assuming an unlimited supply of reviewers. The proposal cannot require exhaustive validation of every generated package. The claim--evidence matrix, scope triage and proportionate review exist to point effort at the claims that matter most. Reusable validation templates, automated installation checks and archived review materials can cut repeated work, but automation should support expert examination of test validity, not replace it.
+
+A second objection is that early publication encourages authors to abandon a tool once they have the credit. Baseline stewardship requirements, explicit maintenance plans, careful dependency management and archived releases reduce that risk without removing it, and mature projects get abandoned too. Sustainability is partly a matter of funding and institutions, and asking unsupported researchers to show years of activity before they get any recognition may make it worse. For infrastructure that serves large communities, longer maintenance records and governance arrangements are still appropriate, and the framework allows for that.
+
+A third objection is that tools do not need publication to be adopted, because repositories, preprints and workshops also spread software. That fits the model: these channels raise baseline discovery. The open question is how large the additional effect of scholarly recognition is, and who it benefits. Software journals also offer something repositories do not: an independently scrutinised account of a specific version. If that certification affects whether researchers are willing to adopt a tool, then early visibility and early validation are not the same thing.
+
+\subsection{A research agenda with falsifiable predictions}
+The models generate testable hypotheses. They do not show that existing policies have these effects. First, holding independently assessed relevance and quality fixed, projects with larger potential audiences or stronger developer networks should be more likely to pass absolute adoption gates. Second, publication or an equivalent certification should increase later meaningful use, especially for projects that were not very visible before. Third, raw activity metrics should become weaker predictors of expert-assessed reliability as generating code gets cheaper. Fourth, a capability-based route should admit more specialist tools without increasing the rate of substantive defects, provided validity requirements are enforced. The key quantities are how strongly each signal is associated with independently assessed quality, how much the two signals depend on each other beyond that, the acceptance rate and the cost of review. Estimating them requires attention to measurement error and selection.
+
+Some of the data needed are already public. JOSS runs pre-review and peer review in GitHub issues \citep{jossediting2026}. These can be linked to repository histories, although early desk rejections, private evidence and deleted issues may be missing. Public download counts from the RStudio CRAN mirror \citep{cranlogs} give a proxy for uptake before and after publication, though not a count of independent users. Event studies built on these data have to deal with the fact that the timing of publication depends on development and publicity, and any comparison limited to published software selects on the outcome of interest. For venues whose decisions are not public, researchers would need consented editorial records with confidentiality protections. Randomly varying the dissemination of tools that have already been reviewed, or piloting policies that randomly assign eligible submissions to review pathways (stratified by field and project age), could identify narrower causal effects. Pre-specified outcomes should include independent task completion, confirmed defects, maintenance burden, meaningful use and review time, not just downloads. A blinded technical audit of accepted and declined projects would let false exclusion and false inclusion be measured directly. Any such study would first have to address author consent, reviewer workload and confidentiality. None is attempted here.
+
+\section{Conclusion}\label{sec:conclusion}
+Research software is not valuable because its source code was hard to write. It is valuable because of what it lets researchers do, and because there is good evidence that it does those things reliably, interpretably and in a way others can reuse. Generative AI makes this distinction hard to ignore: it lowers the cost of implementation and leaves the problem of earning trust exactly where it was.
+
+Journals are right to demand real contributions instead of publishing generated packages indiscriminately, and outside engagement and maintenance matter for many tools. But adoption depends on opportunity and visibility. When publication affects both, a strict pre-publication threshold can, under the conditions modelled here, create path dependence that has nothing to do with quality. The screening comparison shows that whether an adoption gate or an either-route rule does better depends on how informative each signal is and how they are combined, and that editorial cost has to be assessed separately. A claim-centred framework, with validity requirements that cannot be traded away, independent oracles and two routes to significance, keeps the standard rigorous without treating popularity as merit.
+
+The aim is not to lower the bar for AI-assisted research software. It is to put the bar where it belongs: on the intellectual contribution, the validity of the computation, the quality of the design and the evidence that others can safely build on the work. As code gets easier to generate, independently verified knowledge matters more.
+
+\section*{Data and code availability}
+No empirical data were collected. Figure~\ref{fig:feedback} is computed exactly from the equations and parameter values in the text. Figure~\ref{fig:screening}, the review shares reported in Section~\ref{sec:capacity} and the other numbers in Section~\ref{sec:screening} come from numerical quadrature, with seeded Monte Carlo checks. Both scripts (\texttt{generate\_figure.py} and \texttt{generate\_screening\_figure.py}), the tabulated results and a pinned list of Python dependencies are available at \authorcheck{OSF or Zenodo URL / DOI}.
+
+\section*{Competing interests}
+The author develops research software, including the R package \texttt{ordpp}, and has a professional interest in how software is published and assessed. The hypothetical example in Section~\ref{sec:operational} is modelled on the problem area of \texttt{ordpp}. No individual editorial decision is evaluated in this article.
+
+\section*{Generative AI disclosure}
+Generative AI tools were used at several stages, as follows. OpenAI ChatGPT \authorcheck{model and version} was used in the initial drafting and in developing the dynamic model and its figure. Anthropic Claude (Claude Opus 5.5) was used in a later revision, including the policy comparison and the first version of the screening simulation. OpenAI ChatGPT (GPT-6.2) was used to check and extend the mathematical analysis, revise the manuscript, check selected sources, and regenerate and test the computational files. Anthropic Claude (Claude Opus 5.5) was then used to edit the prose throughout for readability, correct cross-references, add the review-share calculation in Section~\ref{sec:capacity} and the corresponding script output, and check selected references. No AI-generated empirical observations are presented; all numerical results are illustrative model calculations reproducible from the published scripts. \authorcheck{state, in the past tense, the checks you personally carried out, e.g.\ re-deriving the model results, verifying every reference and policy description against its source, and re-running both scripts; and confirm that you have reviewed and take responsibility for all text.}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

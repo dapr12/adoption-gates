@@ -1,0 +1,22 @@
+{
+  "title": "Adoption gates and evidential standards for research software: model code",
+  "upload_type": "software",
+  "description": "<p>Code and results for a dynamic threshold model of adoption-based selection in research software publication, and a Gaussian screening model comparing an adoption gate with an either-route rule, review alone and an optimal combined score. Reproduces all figures and reported values in the preprint <em>Adoption Gates and Evidential Standards for Research Software in the Age of Generative AI</em>. No empirical data are used.</p>",
+  "creators": [
+    {
+      "name": "Pérez Ruiz, Diego Andrés",
+      "affiliation": "School of Social Sciences, The University of Manchester"
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "research software",
+    "generative AI",
+    "peer review",
+    "research assessment",
+    "software journals",
+    "reproducibility"
+  ],
+  "version": "1.0.0",
+  "language": "eng"
+}

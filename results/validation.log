@@ -1,0 +1,6 @@
+Maximum absolute MC--quadrature discrepancy: 0.001878
+Reviewer correlation 0.5: crossing 0.644367
+Reviewer correlation 0.7: crossing 0.815841
+Reviewer correlation 0.9: crossing 0.946365
+rho=0.30: rho=0.300000, adoption=0.572857, review_0.7=0.364938, optimal_0.7=0.353876, either_0.5=0.493964, either_0.7=0.429567, either_0.9=0.349220, review_share_0.5=0.830524, review_share_0.7=0.827652, review_share_0.9=0.824509
+Either-route review share across grid: 0.766 to 0.837
